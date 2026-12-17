@@ -1,103 +1,107 @@
-# Data Warehouse Bancaire sur Oracle DB (Dataset Berka PKDD'99)
+# Data Warehouse Bancaire sur Oracle DB — Docker & Data Lake S3/MinIO
 
-Création et mise en œuvre complète d'un entrepôt de données bancaire sous **Oracle Database** à partir du jeu de données financier tchèque **Berka (PKDD'99)**, entièrement nettoyé, francisé et modernisé (+25 ans : période 2018–2023).
+Création et mise en œuvre complète d'un **Data Warehouse Bancaire** sous **Oracle Database** à partir du jeu de données financier tchèque **Berka (PKDD'99)** — entièrement nettoyé, francisé, modernisé (+25 ans : période 2018–2023), **conteneurisé avec Docker** et connecté à un **Data Lake compatible S3 (MinIO / AWS S3)**.
 
 ---
 
-## Architecture du Projet
+## Architecture Globale (Data Lake + Data Warehouse)
+
+```mermaid
+flowchart LR
+    GH["GitHub (Berka PKDD'99)"] -->|1. Ingestion| RAW["Data Lake S3 / MinIO\nZone raw/"]
+    RAW -->|2. Nettoyage & Francisation\nclean_data.py| CLEAN["Data Lake S3 / MinIO\nZone cleaned/"]
+    CLEAN -->|3. Chargement en masse\nload_oracle.py| STG["Oracle DB\nTables STG_*"]
+    STG -->|4. ETL SQL\n04_etl_load.sql| DW["Oracle DB — Schéma en Constellation\n6 DIM_* + 2 FAIT_* + 11 Index Bitmap"]
+    DW -->|5. Requêtes OLAP\nROLLUP / CUBE / RANK| OUT["Data Lake Zone output/\n+ CSV & Graphiques PNG"]
+```
+
+---
+
+## Structure du Projet
 
 ```text
 banking-data-warehouse-oracle/
-├── data/
-│   ├── raw/                  # CSV bruts Berka (ignorés par git)
-│   └── cleaned/              # CSV nettoyés et francisés (ignorés par git)
-├── sql/
-│   ├── 01_setup_user.sql     # Création idempotente du schéma DW_BANQUE
-│   ├── 02_staging_tables.sql # Tables de staging (STG_*)
-│   ├── 03_dw_schema.sql      # Modèle en Constellation (DIM_* & FAIT_* + Index Bitmap)
-│   ├── 04_etl_load.sql       # Chargement SQL STG_ -> DIM_ & FAIT_
-│   └── 05_olap_queries.sql   # Requêtes OLAP (ROLLUP, CUBE, RANK() OVER)
-├── scripts/
-│   ├── clean_data.py         # Nettoyage, francisation et modernisation des dates
-│   ├── load_oracle.py        # Exécution SQL + chargement en masse (oracledb thin)
-│   └── run_olap.py           # Export CSV des requêtes OLAP + graphiques PNG
-├── output/                   # Résultats OLAP (CSV) et graphiques de synthèse (PNG)
-├── requirements.txt
+├── Dockerfile                  # Image Python du pipeline ETL & OLAP
+├── docker-compose.yml          # Stack complète : Oracle Free + MinIO (S3) + ETL
+├── .dockerignore
+├── .env.example                # Modèle de configuration Oracle & S3/MinIO
 ├── .gitignore
-└── README.md
+├── requirements.txt
+├── sql/
+│   ├── 01_setup_user.sql       # Création idempotente du schéma DW_BANQUE
+│   ├── 02_staging_tables.sql   # Tables de staging (STG_*)
+│   ├── 03_dw_schema.sql        # Modèle en Constellation (DIM_* & FAIT_* + Index Bitmap)
+│   ├── 04_etl_load.sql         # Chargement SQL STG_ -> DIM_ & FAIT_
+│   └── 05_olap_queries.sql     # 5 requêtes OLAP (ROLLUP, CUBE, RANK() OVER)
+├── scripts/
+│   ├── cloud_storage.py        # Client Data Lake compatible S3 (MinIO / AWS S3 / GCS)
+│   ├── clean_data.py           # Nettoyage, francisation et modernisation (+25 ans)
+│   ├── load_oracle.py          # Provisionnement SQL + bulk load oracledb (thin mode)
+│   ├── run_olap.py             # Exécution OLAP + export CSV & 4 graphiques PNG
+│   └── run_pipeline.py         # Orchestrateur complet de bout en bout
+└── output/                     # Résultats OLAP (CSV) et graphiques de synthèse (PNG)
+```
+
+---
+
+## Démarrage en 1 commande (Docker + Data Lake MinIO)
+
+Prérequis : **Docker Desktop** (ou Docker Engine + Compose).
+
+```bash
+git clone https://github.com/IMI04x/banking-data-warehouse-oracle.git
+cd banking-data-warehouse-oracle
+docker compose up --build
+```
+
+Ce qui démarre automatiquement :
+1. **`oracle-dw`** (`gvenzl/oracle-free:slim-faststart`) sur `localhost:1521/FREEPDB1`.
+2. **`minio`** (Data Lake S3 local) avec API S3 sur `http://localhost:9000` et **Console Web** sur `http://localhost:9001` (`minioadmin` / `MinioAdmin123`) — bucket `banking-dw-lake` structuré en zones `raw/`, `cleaned/`, `output/`.
+3. **`etl-pipeline`** : attend qu'Oracle et MinIO soient prêts (`healthy`), télécharge automatiquement le dataset Berka, synchronise les 3 zones du Data Lake, alimente Oracle et exporte les CSV + graphiques dans `./output/`.
+
+> **Cloud externe (AWS S3 / Google Cloud Storage / Cloudflare R2)** : il suffit de renseigner `STORAGE_MODE=s3`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` et `S3_BUCKET` dans `.env`.
+
+---
+
+## Exécution Locale (sans Docker, Oracle DB natif)
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+python scripts/run_pipeline.py
 ```
 
 ---
 
 ## Modèle Dimensionnel — Schéma en Constellation (Galaxy Schema)
 
-L'entrepôt repose sur **2 tables de faits** partageant **4 dimensions conformes** et **2 dimensions spécifiques**, avec clés primaires, clés étrangères et **index Bitmap** (`CREATE BITMAP INDEX`) sur l'ensemble des clés étrangères des faits :
-
-- **Dimensions conformes** :
-  - `DIM_TEMPS` (`ID_Temps`, `Date_Complete`, `Annee`, `Trimestre`, `Mois`, `Nom_Mois`, `Jour`, `Jour_Semaine`, `Est_Weekend`)
-  - `DIM_CLIENT` (`ID_Client`, `Date_Naissance`, `Sexe`, `Tranche_Age`, `ID_Agence`)
-  - `DIM_AGENCE` (`ID_Agence`, `Nom_Agence`, `Region`, `Nb_Habitants`, `Salaire_Moyen`, `Taux_Chomage`)
-  - `DIM_COMPTE` (`ID_Compte`, `ID_Agence`, `Frequence_Releve`, `Date_Ouverture`, `Possede_Carte`, `Type_Carte`)
-- **Dimensions dédiées** :
-  - `DIM_TYPE_TRANSACTION` (`ID_Type_Trans`, `Type_Transaction`, `Operation`, `Categorie_Motif`)
-  - `DIM_TYPE_CREDIT` (`ID_Type_Credit`, `Duree_Mois`, `Categorie_Duree`, `Tranche_Montant`)
+- **Dimensions conformes** : `DIM_TEMPS` (`2 190` dates), `DIM_CLIENT` (`5 369` clients), `DIM_AGENCE` (`77` agences), `DIM_COMPTE` (`4 500` comptes)
+- **Dimensions dédiées** : `DIM_TYPE_TRANSACTION` (`14` combinaisons), `DIM_TYPE_CREDIT` (`17` profils)
 - **Tables de faits** :
-  - `FAIT_TRANSACTIONS` (`ID_Transaction`, `ID_Temps`, `ID_Client`, `ID_Compte`, `ID_Agence`, `ID_Type_Trans`, `Montant`, `Solde_Apres`)
-  - `FAIT_CREDITS` (`ID_Credit`, `ID_Temps`, `ID_Client`, `ID_Compte`, `ID_Agence`, `ID_Type_Credit`, `Montant_Accorde`, `Duree_Mois`, `Paiement_Mensuel`, `Statut`, `Est_Defaut`)
+  - `FAIT_TRANSACTIONS` (`1 056 320` lignes)
+  - `FAIT_CREDITS` (`682` lignes — 100 % des crédits)
+- **Optimisation** : Clés primaires, clés étrangères vérifiées (`0` erreur) et **11 Index Bitmap** (`CREATE BITMAP INDEX`) sur les clés étrangères des tables de faits.
 
 ---
 
-## Connexion à la Base Oracle Locale (SQL Developer / DBeaver)
+## Connexion à Oracle DB (SQL Developer / DBeaver)
 
 | Paramètre | Valeur |
 |---|---|
 | **Hôte** | `localhost` |
 | **Port** | `1521` |
 | **Service (PDB)** | `FREEPDB1` |
-| **Utilisateur Administrateur** | `SYSTEM` / `OracleAdmin123` |
-| **Schéma Applicatif (DW)** | `DW_BANQUE` / `DwBanque123` |
+| **Administrateur** | `SYSTEM` / `OracleAdmin123` |
+| **Schéma DW** | `DW_BANQUE` / `DwBanque123` |
 | **Chaîne de connexion** | `localhost:1521/FREEPDB1` |
 
 ---
 
-## Exécution du Pipeline de bout en bout
-
-### 1. Installer les dépendances Python
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Configurer les variables d'environnement (`.env`)
-Créer un fichier `.env` à la racine du projet :
-```env
-ORACLE_HOST=localhost
-ORACLE_PORT=1521
-ORACLE_SERVICE=FREEPDB1
-ORACLE_ADMIN_USER=SYSTEM
-ORACLE_ADMIN_PASSWORD=OracleAdmin123
-ORACLE_APP_USER=DW_BANQUE
-ORACLE_APP_PASSWORD=DwBanque123
-```
-
-### 3. Lancer les étapes ETL et OLAP
-```bash
-# 1. Nettoyage, francisation et décalage de +25 ans
-python scripts/clean_data.py
-
-# 2. Provisionnement du schéma, chargement en masse STG_ et alimentation DIM_/FAIT_
-python scripts/load_oracle.py
-
-# 3. Exécution des requêtes OLAP et génération des CSV + graphiques PNG dans /output/
-python scripts/run_olap.py
-```
-
----
-
-## Analyses OLAP Générées (`/output/`)
+## Analyses OLAP & Graphiques (`/output/`)
 
 1. **`01_transactions_rollup_temps_type.csv`** (`GROUP BY ROLLUP`) : Volume et montant des transactions par année, trimestre et type (Crédit / Débit).
-2. **`02_transactions_cube_region_operation.csv`** (`GROUP BY CUBE`) : Analyse croisée multidimensionnelle par région et type d'opération.
-3. **`03_credits_defaut_region_duree.csv`** (`GROUP BY ROLLUP`) : Montants de crédits accordés et taux de défaut (%) par région et durée.
-4. **`04_top5_agences_credits.csv`** (`RANK() OVER`) : Top 5 des agences par volume de crédits accordés.
-5. **`05_top5_agences_transactions.csv`** (`RANK() OVER`) : Top 5 des agences par montant total de transactions.
+2. **`02_transactions_cube_region_operation.csv`** (`GROUP BY CUBE`) : Analyse croisée par région et type d'opération.
+3. **`03_credits_defaut_region_duree.csv`** (`GROUP BY ROLLUP`) : Crédits accordés et taux de défaut (%) par région et durée.
+4. **`04_top5_agences_credits.csv`** (`RANK() OVER`) : Top 5 des agences par montant total de crédits accordés.
+5. **`05_top5_agences_transactions.csv`** (`RANK() OVER`) : Top 5 des agences par volume et montant de transactions.
 6. **Graphiques PNG** : `01_transactions_par_annee_type.png`, `02_transactions_par_operation.png`, `03_credits_defaut_par_region.png`, `04_top5_agences.png`.

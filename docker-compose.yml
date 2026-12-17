@@ -1,0 +1,78 @@
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Base de données Oracle Free (Data Warehouse)
+  # ---------------------------------------------------------------------------
+  oracle-dw:
+    image: gvenzl/oracle-free:slim-faststart
+    container_name: oracle-dw
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-OracleAdmin123}
+      APP_USER: ${ORACLE_APP_USER:-DW_BANQUE}
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD:-DwBanque123}
+    volumes:
+      - oracle-dw-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # 2. Data Lake Cloud compatible S3 (MinIO : zones raw/, cleaned/, output/)
+  # ---------------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    container_name: banking-minio-lake
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # Console Web MinIO (http://localhost:9001)
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-MinioAdmin123}
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # 3. Pipeline ETL & OLAP Python (Téléchargement -> Data Lake -> Oracle -> OLAP)
+  # ---------------------------------------------------------------------------
+  etl-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking-etl-pipeline
+    depends_on:
+      oracle-dw:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      ORACLE_HOST: oracle-dw
+      ORACLE_PORT: 1521
+      ORACLE_SERVICE: FREEPDB1
+      ORACLE_ADMIN_USER: ${ORACLE_ADMIN_USER:-SYSTEM}
+      ORACLE_ADMIN_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-OracleAdmin123}
+      ORACLE_APP_USER: ${ORACLE_APP_USER:-DW_BANQUE}
+      ORACLE_APP_PASSWORD: ${ORACLE_APP_PASSWORD:-DwBanque123}
+      STORAGE_MODE: s3
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-MinioAdmin123}
+      S3_BUCKET: ${S3_BUCKET:-banking-dw-lake}
+      S3_REGION: ${S3_REGION:-eu-west-1}
+    volumes:
+      - ./output:/app/output
+
+volumes:
+  oracle-dw-data:
+  minio-data:
