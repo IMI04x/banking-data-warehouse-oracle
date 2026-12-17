@@ -1,7 +1,5 @@
 services:
-  # ---------------------------------------------------------------------------
-  # 1. Base de données Oracle Free (Data Warehouse)
-  # ---------------------------------------------------------------------------
+  # Base Oracle Free (Data Warehouse)
   oracle-dw:
     image: gvenzl/oracle-free:slim-faststart
     container_name: oracle-dw
@@ -21,16 +19,14 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # ---------------------------------------------------------------------------
-  # 2. Data Lake Cloud compatible S3 (MinIO : zones raw/, cleaned/, output/)
-  # ---------------------------------------------------------------------------
+  # Stockage S3 local (MinIO)
   minio:
     image: minio/minio:latest
     container_name: banking-minio-lake
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"   # API S3
-      - "9001:9001"   # Console Web MinIO (http://localhost:9001)
+      - "9000:9000"
+      - "9001:9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-MinioAdmin123}
@@ -43,9 +39,7 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # ---------------------------------------------------------------------------
-  # 3. Pipeline ETL & OLAP Python (Téléchargement -> Data Lake -> Oracle -> OLAP)
-  # ---------------------------------------------------------------------------
+  # Pipeline ETL + requetes OLAP
   etl-pipeline:
     build:
       context: .
@@ -73,9 +67,7 @@ services:
     volumes:
       - ./output:/app/output
 
-  # ---------------------------------------------------------------------------
-  # 4. Tableau de bord BI interactif (Streamlit + Plotly -> http://localhost:8501)
-  # ---------------------------------------------------------------------------
+  # Dashboard Streamlit (http://localhost:8501)
   dashboard:
     build:
       context: .

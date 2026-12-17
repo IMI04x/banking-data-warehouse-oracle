@@ -1,8 +1,4 @@
--- =============================================================================
--- 02_staging_tables.sql
--- Tables de staging (STG_) reflétant les fichiers CSV nettoyés (/data/cleaned/)
--- Exécuté en tant que DW_BANQUE
--- =============================================================================
+-- Tables de staging (STG_) pour l'import des CSV nettoyes
 
 DECLARE
     PROCEDURE drop_if_exists(p_table VARCHAR2) IS

@@ -1,8 +1,4 @@
--- =============================================================================
--- 05_olap_queries.sql
--- Requêtes analytiques OLAP Oracle (ROLLUP, CUBE, RANK() OVER)
--- Exécuté sur le schéma DW_BANQUE
--- =============================================================================
+-- Requetes OLAP sur le schema DW_BANQUE (ROLLUP, CUBE, RANK)
 
 -- [QUERY: 01_transactions_rollup_temps_type]
 -- 1. Volume et montant des transactions par année, trimestre et type (GROUP BY ROLLUP)

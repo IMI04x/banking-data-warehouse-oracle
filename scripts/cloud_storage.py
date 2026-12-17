@@ -1,8 +1,4 @@
-"""
-scripts/cloud_storage.py
-Couche d'abstraction Data Lake compatible S3 (MinIO en local Docker, AWS S3, GCS/R2).
-Active uniquement lorsque STORAGE_MODE=s3 dans les variables d'environnement.
-"""
+"""Client S3 / MinIO pour stocker les fichiers du pipeline (actif si STORAGE_MODE=s3)."""
 
 import os
 from pathlib import Path

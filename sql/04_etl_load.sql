@@ -1,8 +1,4 @@
--- =============================================================================
--- 04_etl_load.sql
--- Alimentation du Data Warehouse (Dimensions puis Faits) depuis les tables STG_
--- Exécuté en tant que DW_BANQUE après le chargement des CSV nettoyés
--- =============================================================================
+-- Chargement des dimensions et tables de faits depuis STG_
 
 -- -----------------------------------------------------------------------------
 -- 0. Nettoyage idempotent des tables cibles (Faits avant Dimensions)

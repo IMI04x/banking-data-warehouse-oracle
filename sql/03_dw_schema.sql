@@ -1,11 +1,4 @@
--- =============================================================================
--- 03_dw_schema.sql
--- Modèle en Constellation (Galaxy Schema) du Data Warehouse Bancaire
--- Dimensions : DIM_TEMPS, DIM_CLIENT, DIM_AGENCE, DIM_COMPTE,
---              DIM_TYPE_TRANSACTION, DIM_TYPE_CREDIT
--- Faits      : FAIT_TRANSACTIONS, FAIT_CREDITS
--- Index      : Index Bitmap sur les clés étrangères des tables de faits
--- =============================================================================
+-- Schema en constellation du Data Warehouse (dimensions, faits et index bitmap)
 
 DECLARE
     PROCEDURE drop_if_exists(p_table VARCHAR2) IS

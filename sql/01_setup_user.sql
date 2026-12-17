@@ -1,8 +1,4 @@
--- =============================================================================
--- 01_setup_user.sql
--- Création idempotente du schéma applicatif DW_BANQUE et attribution des droits
--- Exécuté en tant que SYSTEM sur le PDB FREEPDB1
--- =============================================================================
+-- Creation du schema DW_BANQUE et attribution des droits (execute en SYSTEM)
 
 DECLARE
     v_count NUMBER;

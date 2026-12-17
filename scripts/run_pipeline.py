@@ -1,12 +1,4 @@
-"""
-scripts/run_pipeline.py
-Orchestrateur complet de bout en bout du Data Warehouse Bancaire :
-  1. Téléchargement automatique du dataset Berka (si absent en local et dans le Data Lake)
-  2. Synchronisation vers le Data Lake S3/MinIO (zone raw/) si STORAGE_MODE=s3
-  3. Nettoyage, francisation et décalage +25 ans (clean_data.py) + sync zone cleaned/
-  4. Attente de disponibilité d'Oracle DB + exécution ETL complet (load_oracle.py)
-  5. Exécution des requêtes OLAP + génération des graphiques (run_olap.py) + sync zone output/
-"""
+"""Lanceur complet du pipeline : telechargement -> nettoyage -> chargement Oracle -> requetes OLAP."""
 
 import os
 import sys

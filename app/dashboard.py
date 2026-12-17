@@ -1,8 +1,4 @@
-"""
-app/dashboard.py
-Tableau de bord décisionnel (BI) connecté en direct à Oracle Data Warehouse (DW_BANQUE).
-Conçu pour l'exploration interactive et la présentation du modèle en constellation.
-"""
+"""Dashboard Streamlit connecte au Data Warehouse Oracle (DW_BANQUE)."""
 
 import os
 import re
@@ -35,12 +31,12 @@ GRAY_BORDER = "#E2E6EC"
 GRAY_TEXT = "#5A667A"
 
 st.set_page_config(
-    page_title="DW Bancaire Oracle — Tableau de bord",
+    page_title="DW Bancaire Oracle",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Style sobre inspiré Power BI / outils financiers internes
+# Style CSS sobre pour les cartes KPI et onglets
 st.markdown(
     f"""
     <style>
@@ -210,11 +206,10 @@ reg_in = ", ".join("'" + r.replace("'", "''") + "'" for r in selected_regions)
 # -----------------------------------------------------------------------------
 # En-tête principal
 # -----------------------------------------------------------------------------
-st.title("Tableau de bord décisionnel — Entrepôt Bancaire Oracle")
+st.title("Entrepôt Bancaire Oracle - Tableau de bord")
 st.markdown(
     '<div class="section-note">'
-    "Suivi analytique des flux transactionnels et du portefeuille de crédits "
-    "(requêtes exécutées en direct sur les tables FAIT_TRANSACTIONS et FAIT_CREDITS)."
+    "Données chargées en direct depuis Oracle (FAIT_TRANSACTIONS et FAIT_CREDITS)."
     "</div>",
     unsafe_allow_html=True,
 )

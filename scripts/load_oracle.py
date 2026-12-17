@@ -1,9 +1,4 @@
-"""
-scripts/load_oracle.py
-Exécute les scripts SQL de provisionnement, charge en masse les CSV nettoyés
-dans les tables STG_ via oracledb (mode thin), alimente le schéma en constellation
-(DIM_ et FAIT_) et vérifie les comptages et l'intégrité référentielle.
-"""
+"""Creation du schema Oracle, import des CSV en STG_ et chargement DIM_/FAIT_."""
 
 import os
 import re

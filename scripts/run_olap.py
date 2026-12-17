@@ -1,8 +1,4 @@
-"""
-scripts/run_olap.py
-Exécute les requêtes OLAP Oracle définies dans sql/05_olap_queries.sql,
-exporte les résultats en CSV dans /output/ et génère 4 graphiques PNG (matplotlib).
-"""
+"""Execution des requetes OLAP Oracle (05_olap_queries.sql) et export CSV + PNG."""
 
 import os
 import re

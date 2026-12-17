@@ -1,8 +1,4 @@
-"""
-scripts/clean_data.py
-Nettoyage, francisation et modernisation (+25 ans) du jeu de données bancaire Berka (PKDD'99).
-Lit les CSV bruts depuis /data/raw/ et exporte les CSV nettoyés dans /data/cleaned/.
-"""
+"""Nettoyage, traduction en francais et decalage +25 ans des CSV Berka (PKDD'99)."""
 
 import os
 from pathlib import Path
