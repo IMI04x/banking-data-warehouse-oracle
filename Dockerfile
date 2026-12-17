@@ -10,9 +10,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Code SQL et scripts ETL/OLAP
+# Code SQL, scripts ETL/OLAP et Tableau de bord BI
 COPY sql/ ./sql/
 COPY scripts/ ./scripts/
+COPY app/ ./app/
+COPY .streamlit/ ./.streamlit/
 
 RUN mkdir -p /app/data/raw /app/data/cleaned /app/output
 

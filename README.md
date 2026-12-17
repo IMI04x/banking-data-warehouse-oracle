@@ -71,6 +71,12 @@ cp .env.example .env
 python scripts/run_pipeline.py
 ```
 
+### Lancer le Tableau de bord BI interactif (`http://localhost:8501`)
+```bash
+streamlit run app/dashboard.py
+```
+Le tableau de bord se connecte en direct à Oracle (`DW_BANQUE`) et propose 4 vues : **Flux Transactionnels**, **Crédits & Risque de Défaut**, **Classement des Agences**, et un **Explorateur OLAP** exécutant en direct les requêtes `ROLLUP`, `CUBE` et `RANK() OVER`.
+
 ---
 
 ## Modèle Dimensionnel — Schéma en Constellation (Galaxy Schema)

@@ -73,6 +73,28 @@ services:
     volumes:
       - ./output:/app/output
 
+  # ---------------------------------------------------------------------------
+  # 4. Tableau de bord BI interactif (Streamlit + Plotly -> http://localhost:8501)
+  # ---------------------------------------------------------------------------
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: banking-bi-dashboard
+    command: ["streamlit", "run", "app/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "8501:8501"
+    depends_on:
+      etl-pipeline:
+        condition: service_completed_successfully
+    environment:
+      ORACLE_HOST: oracle-dw
+      ORACLE_PORT: 1521
+      ORACLE_SERVICE: FREEPDB1
+      ORACLE_APP_USER: ${ORACLE_APP_USER:-DW_BANQUE}
+      ORACLE_APP_PASSWORD: ${ORACLE_APP_PASSWORD:-DwBanque123}
+    restart: unless-stopped
+
 volumes:
   oracle-dw-data:
   minio-data:
