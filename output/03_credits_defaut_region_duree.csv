@@ -1,0 +1,50 @@
+﻿REGION,DUREE,NB_CREDITS,MONTANT_TOTAL_ACCORDE,NB_DEFAUTS,TAUX_DEFAUT_PCT
+Prague,12 mois,19,936624,0,0.0
+Prague,24 mois,17,1607280,1,5.88
+Prague,36 mois,21,3014892,2,9.52
+Prague,48 mois,13,3074256,1,7.69
+Prague,60 mois,14,4299360,3,21.43
+Prague,Toutes durées,84,12932412,7,8.33
+central Bohemia,12 mois,18,1061520,2,11.11
+central Bohemia,24 mois,23,2352408,5,21.74
+central Bohemia,36 mois,16,2194344,0,0.0
+central Bohemia,48 mois,12,2556672,1,8.33
+central Bohemia,60 mois,21,5820360,2,9.52
+central Bohemia,Toutes durées,90,13985304,10,11.11
+east Bohemia,12 mois,9,390660,1,11.11
+east Bohemia,24 mois,14,1161576,2,14.29
+east Bohemia,36 mois,16,2335464,2,12.5
+east Bohemia,48 mois,17,3730704,0,0.0
+east Bohemia,60 mois,28,6325320,4,14.29
+east Bohemia,Toutes durées,84,13943724,9,10.71
+north Bohemia,12 mois,10,463932,0,0.0
+north Bohemia,24 mois,17,1744368,1,5.88
+north Bohemia,36 mois,13,1506672,0,0.0
+north Bohemia,48 mois,13,2005728,0,0.0
+north Bohemia,60 mois,8,1765920,0,0.0
+north Bohemia,Toutes durées,61,7486620,1,1.64
+north Moravia,12 mois,29,1719852,3,10.34
+north Moravia,24 mois,23,2450592,2,8.7
+north Moravia,36 mois,17,2767320,3,17.65
+north Moravia,48 mois,27,5852688,8,29.63
+north Moravia,60 mois,21,5290860,2,9.52
+north Moravia,Toutes durées,117,18081312,18,15.38
+south Bohemia,12 mois,13,789036,2,15.38
+south Bohemia,24 mois,10,1324584,1,10.0
+south Bohemia,36 mois,11,1527552,2,18.18
+south Bohemia,48 mois,16,3222144,3,18.75
+south Bohemia,60 mois,10,2510820,1,10.0
+south Bohemia,Toutes durées,60,9374136,9,15.0
+south Moravia,12 mois,25,1199820,1,4.0
+south Moravia,24 mois,21,2003256,3,14.29
+south Moravia,36 mois,24,3426984,4,16.67
+south Moravia,48 mois,29,6196128,2,6.9
+south Moravia,60 mois,30,6852660,3,10.0
+south Moravia,Toutes durées,129,19678848,13,10.08
+west Bohemia,12 mois,8,464808,2,25.0
+west Bohemia,24 mois,13,1048008,2,15.38
+west Bohemia,36 mois,12,1953036,2,16.67
+west Bohemia,48 mois,11,1733472,1,9.09
+west Bohemia,60 mois,13,2580060,2,15.38
+west Bohemia,Toutes durées,57,7779384,9,15.79
+TOTAL GÉNÉRAL,Toutes durées,682,103261740,76,11.14

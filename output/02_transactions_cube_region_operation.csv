@@ -1,0 +1,55 @@
+﻿REGION,OPERATION,NB_TRANSACTIONS,MONTANT_TOTAL,MONTANT_MOYEN
+Prague,Dépôt Espèces,20696,325648456.0,15734.85
+Prague,Retrait Espèces,54701,299558057.7,5476.28
+Prague,Virement Bancaire,33122,173554731.4,5239.86
+Prague,Paiement,23076,3481455.2,150.87
+Prague,Retrait Carte,1018,2242900.0,2203.24
+Prague,TOUTES OPÉRATIONS,132613,804485600.3,6066.42
+central Bohemia,Retrait Espèces,55407,308140054.2,5561.39
+central Bohemia,Dépôt Espèces,18385,294412727.0,16013.75
+central Bohemia,Virement Bancaire,36675,205889889.2,5613.9
+central Bohemia,Paiement,23156,3462011.9,149.51
+central Bohemia,Retrait Carte,920,2108100.0,2291.41
+central Bohemia,TOUTES OPÉRATIONS,134543,814012782.3,6050.21
+east Bohemia,Dépôt Espèces,18485,279580570.5,15124.73
+east Bohemia,Retrait Espèces,50454,274499662.9,5440.59
+east Bohemia,Virement Bancaire,30221,162387654.6,5373.34
+east Bohemia,Paiement,21578,3206821.1,148.62
+east Bohemia,Retrait Carte,997,2285700.0,2292.58
+east Bohemia,TOUTES OPÉRATIONS,121735,721960409.1,5930.59
+north Bohemia,Dépôt Espèces,15662,239224307.5,15274.19
+north Bohemia,Retrait Espèces,43126,225804108.9,5235.92
+north Bohemia,Virement Bancaire,29122,151432855.4,5199.95
+north Bohemia,Paiement,18241,2754202.2,150.99
+north Bohemia,Retrait Carte,1020,2249000.0,2204.9
+north Bohemia,TOUTES OPÉRATIONS,107171,621464474.0,5798.81
+north Moravia,Dépôt Espèces,28614,431775664.0,15089.66
+north Moravia,Retrait Espèces,79704,429320151.7,5386.43
+north Moravia,Virement Bancaire,48545,269028574.6,5541.84
+north Moravia,Paiement,33358,5051430.2,151.43
+north Moravia,Retrait Carte,1412,3267200.0,2313.88
+north Moravia,TOUTES OPÉRATIONS,191633,1138443020.5,5940.75
+south Bohemia,Dépôt Espèces,12916,200533148.0,15525.95
+south Bohemia,Retrait Espèces,35403,198033778.4,5593.7
+south Bohemia,Virement Bancaire,21705,118301517.3,5450.43
+south Bohemia,Paiement,14880,2190972.3,147.24
+south Bohemia,Retrait Carte,638,1438300.0,2254.39
+south Bohemia,TOUTES OPÉRATIONS,85542,520497716.0,6084.7
+south Moravia,Dépôt Espèces,27263,417250272.0,15304.64
+south Moravia,Retrait Espèces,74919,394167447.4,5261.25
+south Moravia,Virement Bancaire,46954,239574469.4,5102.32
+south Moravia,Paiement,31595,4734675.8,149.86
+south Moravia,Retrait Carte,1020,2413100.0,2365.78
+south Moravia,TOUTES OPÉRATIONS,181751,1058139964.6,5821.92
+west Bohemia,Dépôt Espèces,14722,230096637.0,15629.44
+west Bohemia,Retrait Espèces,41204,209989688.3,5096.34
+west Bohemia,Virement Bancaire,27165,133948047.4,4930.91
+west Bohemia,Paiement,17230,2589120.8,150.27
+west Bohemia,Retrait Carte,1011,2166100.0,2142.53
+west Bohemia,TOUTES OPÉRATIONS,101332,578789593.5,5711.81
+TOUTES RÉGIONS,Dépôt Espèces,156743,2418521782.0,15429.86
+TOUTES RÉGIONS,Retrait Espèces,434918,2339512949.5,5379.2
+TOUTES RÉGIONS,Virement Bancaire,273509,1454117739.3,5316.53
+TOUTES RÉGIONS,Paiement,183114,27470689.5,150.02
+TOUTES RÉGIONS,Retrait Carte,8036,18170400.0,2261.12
+TOUTES RÉGIONS,TOUTES OPÉRATIONS,1056320,6257793560.3,5924.15

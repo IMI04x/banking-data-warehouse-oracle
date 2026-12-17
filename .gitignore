@@ -1,0 +1,20 @@
+# Variables d'environnement et identifiants Oracle
+.env
+
+# Données brutes et nettoyées (volumineuses)
+data/raw/
+data/cleaned/
+
+# Cache et environnements Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Fichiers temporaires et OS
+.DS_Store
+Thumbs.db
+*.log
